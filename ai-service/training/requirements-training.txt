@@ -1,0 +1,15 @@
+# Training dependencies — run on your laptop/Colab with a GPU.
+# These are NOT installed in the production ai-service container.
+# Install with: pip install -r requirements-training.txt
+
+torch==2.3.1
+transformers==4.44.2
+datasets==2.21.0
+scikit-learn==1.5.2
+pandas==2.2.3
+numpy==1.26.4
+tqdm==4.66.5
+matplotlib==3.9.2
+seaborn==0.13.2
+# For Colab with GPU: torch installs CUDA automatically
+# For laptop with no GPU: the above torch version supports CPU training (slower)
