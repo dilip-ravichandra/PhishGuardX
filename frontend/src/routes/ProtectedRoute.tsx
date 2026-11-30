@@ -1,16 +1,13 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { SyncScreen } from '../components/shared/SyncScreen';
 import type { ReactNode } from 'react';
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { status } = useAuth();
 
   if (status === 'loading') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">
-        Checking your session...
-      </div>
-    );
+    return <SyncScreen title="Syncing your session..." subtitle="Reconnecting securely to PhishGuardX." />;
   }
 
   if (status === 'unauthenticated') {

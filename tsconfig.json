@@ -1,0 +1,10 @@
+{
+  "//": "Type-checks the Vercel serverless entry (api/) together with the backend code it imports. The frontend has its own tsconfig.",
+  "extends": "./backend/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "baseUrl": ".",
+    "noEmit": true
+  },
+  "include": ["api/**/*.ts", "backend/src/**/*.ts"]
+}

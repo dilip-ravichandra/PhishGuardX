@@ -4,7 +4,9 @@
  * convention for reading configuration.
  */
 export const env = {
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1',
+  // Production builds (e.g. Vercel) serve the API from the same origin under /api/v1,
+  // which keeps the refresh cookie first-party. Local dev talks to the backend on :4000.
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.PROD ? '/api/v1' : 'http://localhost:4000/api/v1'),
   appName: import.meta.env.VITE_APP_NAME ?? 'PhishGuardX',
   isDevelopment: import.meta.env.VITE_ENV !== 'production'
 } as const;

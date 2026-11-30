@@ -25,6 +25,13 @@ describe('jwtService', () => {
     expect(jwtService.hashToken(token)).toBe(jwtService.hashToken(token));
   });
 
+  it('issues unique refresh tokens for the same user within the same second (rotation regression)', () => {
+    const first = jwtService.generateRefreshToken({ sub: 'same-user' });
+    const second = jwtService.generateRefreshToken({ sub: 'same-user' });
+    expect(second).not.toBe(first);
+    expect(jwtService.hashToken(second)).not.toBe(jwtService.hashToken(first));
+  });
+
   it('produces different hashes for different tokens', () => {
     const tokenA = jwtService.generateRefreshToken({ sub: 'user-a' });
     const tokenB = jwtService.generateRefreshToken({ sub: 'user-b' });

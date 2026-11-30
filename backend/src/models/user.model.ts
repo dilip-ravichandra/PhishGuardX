@@ -35,6 +35,13 @@ const userSchema = new Schema(
       enum: USER_ROLES,
       default: 'user',
       required: true
+    },
+    preferences: {
+      emailAlerts: { type: Boolean, default: true },
+      weeklyDigest: { type: Boolean, default: false },
+      extensionAutoScan: { type: Boolean, default: true },
+      showAiSignals: { type: Boolean, default: true },
+      highRiskThreshold: { type: Number, default: 70, min: 40, max: 95 }
     }
   },
   { timestamps: true }

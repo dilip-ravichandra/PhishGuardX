@@ -34,8 +34,12 @@ export const jwtService = {
    * token format.
    */
   generateRefreshToken(payload: RefreshTokenPayload): string {
+    // jwtid makes every refresh token unique. Without it, two tokens issued to the
+    // same user within the same second (iat has 1s resolution) were byte-identical,
+    // so rotation hit the unique tokenHash index and /auth/refresh returned 500.
     return jwt.sign(payload, config.jwt.refreshSecret, {
-      expiresIn: config.jwt.refreshExpiry
+      expiresIn: config.jwt.refreshExpiry,
+      jwtid: crypto.randomUUID()
     } as SignOptions);
   },
 

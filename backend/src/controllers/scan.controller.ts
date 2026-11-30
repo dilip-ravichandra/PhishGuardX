@@ -35,7 +35,10 @@ export const scanController = {
     try {
       const page = Math.max(1, Number(req.query.page ?? 1));
       const limit = Math.min(50, Math.max(1, Number(req.query.limit ?? 10)));
-      const result = await emailScanService.getHistory(req.user!.sub, page, limit);
+      const result = await emailScanService.getHistory(req.user!.sub, page, limit, {
+        q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        verdict: typeof req.query.verdict === 'string' ? req.query.verdict : undefined
+      });
       res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

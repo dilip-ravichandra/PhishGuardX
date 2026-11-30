@@ -24,7 +24,16 @@ export interface ScanResult {
   };
   riskIndicators: RiskIndicator[];
   modelVersion: string;
+  technicalAnalysis?: TechnicalAnalysis | null;
   createdAt: string;
+}
+
+export interface TechnicalAnalysis {
+  senderDomain: string;
+  authentication: { spf: string; dkim: string; dmarc: string; source: 'headers' | 'dns' | 'none' };
+  senderDomainRecords: { spf: string | null; dmarc: string | null } | null;
+  displayNameSpoof: string | null;
+  links: Array<{ url: string; host: string; score: number; verdict: 'malicious' | 'suspicious' | 'clean'; reasons: string[] }>;
 }
 
 export interface ScanHistoryResponse {
@@ -62,8 +71,11 @@ export const scanApi = {
     );
   },
 
-  async getHistory(page = 1, limit = 10): Promise<ScanHistoryResponse> {
-    return unwrap(apiClient.get<ApiResponse<ScanHistoryResponse>>(`/scans/history?page=${page}&limit=${limit}`));
+  async getHistory(page = 1, limit = 10, q = '', verdict = ''): Promise<ScanHistoryResponse> {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (q) params.set('q', q);
+    if (verdict) params.set('verdict', verdict);
+    return unwrap(apiClient.get<ApiResponse<ScanHistoryResponse>>(`/scans/history?${params.toString()}`));
   },
 
   async getScanById(id: string): Promise<ScanResult> {
@@ -97,10 +109,10 @@ export function useScanEml() {
   });
 }
 
-export function useScanHistory(page = 1) {
+export function useScanHistory(page = 1, limit = 10, q = '', verdict = '') {
   return useQuery({
-    queryKey: ['scan-history', page],
-    queryFn: () => scanApi.getHistory(page)
+    queryKey: ['scan-history', page, limit, q, verdict],
+    queryFn: () => scanApi.getHistory(page, limit, q, verdict)
   });
 }
 

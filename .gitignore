@@ -45,3 +45,5 @@ ai-service/training/data/
 # Trained models
 ai-service/training/model_output/
 ai-service/model_artifacts/
+# Vercel CLI project link
+.vercel/

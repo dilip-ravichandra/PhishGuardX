@@ -8,12 +8,28 @@ export interface ParsedEmail {
   body: string;
   hasAttachments: boolean;
   urlCount: number;
+  /** Unique links found in the body (and HTML part for .eml), max 25. */
+  urls: string[];
+  /** Raw Authentication-Results / Received-SPF header text, if present. */
+  authResults: string;
 }
 
 const URL_RE = /https?:\/\/[^\s<>"']+/gi;
 
 function countUrls(text: string): number {
   return (text.match(URL_RE) ?? []).length;
+}
+
+function extractUrls(text: string): string[] {
+  return [...new Set((text.match(URL_RE) ?? []).map((u) => u.replace(/[).,;\]]+$/, '')))].slice(0, 25);
+}
+
+function headerText(value: unknown): string {
+  if (!value) return '';
+  if (Array.isArray(value)) return value.map(headerText).join('\n');
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object' && 'value' in (value as object)) return String((value as { value: unknown }).value);
+  return String(value);
 }
 
 /**
@@ -23,13 +39,14 @@ function countUrls(text: string): number {
 export async function parseEml(buffer: Buffer): Promise<ParsedEmail> {
   const parsed = await simpleParser(buffer);
 
-  const sender =
-    (parsed.from?.value[0]?.address ?? parsed.from?.text ?? '').trim();
+  const sender = (parsed.from?.value[0]?.address ?? parsed.from?.text ?? '').trim();
   const recipient =
-    (parsed.to && !Array.isArray(parsed.to)
-      ? parsed.to.value[0]?.address ?? parsed.to.text
-      : '') ?? '';
+    (parsed.to && !Array.isArray(parsed.to) ? parsed.to.value[0]?.address ?? parsed.to.text : '') ?? '';
   const body = parsed.text ?? parsed.textAsHtml ?? '';
+  const html = typeof parsed.html === 'string' ? parsed.html : '';
+  const authResults = [headerText(parsed.headers.get('authentication-results')), headerText(parsed.headers.get('received-spf'))]
+    .filter(Boolean)
+    .join('\n');
 
   return {
     subject: parsed.subject ?? '',
@@ -38,7 +55,9 @@ export async function parseEml(buffer: Buffer): Promise<ParsedEmail> {
     date: parsed.date?.toISOString() ?? '',
     body,
     hasAttachments: (parsed.attachments?.length ?? 0) > 0,
-    urlCount: countUrls(body)
+    urlCount: countUrls(body),
+    urls: extractUrls(`${body}\n${html}`),
+    authResults
   };
 }
 
@@ -48,7 +67,7 @@ export async function parseEml(buffer: Buffer): Promise<ParsedEmail> {
  * like headers, then treats the rest as the body.
  */
 export function parsePastedText(text: string): ParsedEmail {
-  const lines = text.split('\n');
+  const lines = text.split(/\r?\n/);
   let subject = '';
   let sender = '';
   let bodyStart = 0;
@@ -76,6 +95,8 @@ export function parsePastedText(text: string): ParsedEmail {
     date: '',
     body: body || text, // fall back to full text if no blank-line separator found
     hasAttachments: false,
-    urlCount: countUrls(text)
+    urlCount: countUrls(text),
+    urls: extractUrls(text),
+    authResults: lines.filter((l) => /^(authentication-results|received-spf):/i.test(l)).join('\n')
   };
 }

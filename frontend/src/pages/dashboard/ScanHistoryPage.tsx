@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { History, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { History, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { useScanHistory, useScanById } from '../../features/scanning/api';
 import { RiskBadge } from '../../components/ui/RiskBadge';
 import { RiskScoreBar } from '../../components/ui/RiskScoreBar';
@@ -8,10 +9,39 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Card } from '../../components/ui/Card';
 
 export function ScanHistoryPage() {
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const verdict = params.get('verdict') ?? '';
   const [page, setPage] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [search, setSearch] = useState(q);
+  const [selectedId, setSelectedId] = useState<string | null>(params.get('scan'));
 
-  const historyQuery = useScanHistory(page);
+  useEffect(() => {
+    setSearch(q);
+    setPage(1);
+  }, [q, verdict]);
+
+  // Debounce typing into the URL so results update as you type
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (search !== q) {
+        const next = new URLSearchParams(params);
+        if (search) next.set('q', search);
+        else next.delete('q');
+        setParams(next, { replace: true });
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search, q, params, setParams]);
+
+  function setVerdict(v: string) {
+    const next = new URLSearchParams(params);
+    if (v) next.set('verdict', v);
+    else next.delete('verdict');
+    setParams(next, { replace: true });
+  }
+
+  const historyQuery = useScanHistory(page, 10, q, verdict);
   const detailQuery = useScanById(selectedId);
 
   if (selectedId && detailQuery.data) {
@@ -32,7 +62,22 @@ export function ScanHistoryPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-slate-100">Scan History</h1>
+      <h1 className="font-display text-xl font-semibold text-slate-100">Scan History</h1>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-lg border border-border bg-surface-raised px-3 py-2 focus-within:border-brand/60">
+          <Search size={15} className="text-slate-500" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search subject, sender or content..." className="flex-1 bg-transparent text-sm text-slate-200 outline-none placeholder:text-slate-600" />
+          {search && <button type="button" onClick={() => setSearch('')} className="text-slate-500 hover:text-slate-300"><X size={14} /></button>}
+        </div>
+        <div className="flex gap-1 rounded-lg border border-border bg-surface-raised p-1">
+          {[['', 'All'], ['phishing', 'Phishing'], ['suspicious', 'Suspicious'], ['legitimate', 'Safe']].map(([v, label]) => (
+            <button key={v} type="button" onClick={() => setVerdict(v)} className={`rounded-md px-3 py-1 text-xs transition ${verdict === v ? 'bg-brand/15 font-medium text-brand' : 'text-slate-400 hover:text-slate-200'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <Card>
         {historyQuery.isLoading && (
@@ -48,8 +93,8 @@ export function ScanHistoryPage() {
         {historyQuery.data && historyQuery.data.scans.length === 0 && (
           <EmptyState
             icon={History}
-            title="No scans yet"
-            description="Head to the Analysis Center to scan your first email."
+            title={q || verdict ? 'No matching scans' : 'No scans yet'}
+            description={q || verdict ? 'Try a different search or filter.' : 'Head to the Analysis Center to scan your first email.'}
           />
         )}
 

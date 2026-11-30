@@ -1,6 +1,7 @@
 import { parseEml, parsePastedText, type ParsedEmail } from './email-parser.service';
 import { aiServiceClient } from '../ai/ai-service.client';
 import { computeVerdict } from './risk-scoring.service';
+import { analyzeEmailTechnical, type TechnicalAnalysis } from './email-technical.service';
 import { scanRepository } from '../repositories/scan.repository';
 import { AppError } from '../utils/app-error';
 import type { ScanDocument } from '../models/scan.model';
@@ -31,6 +32,7 @@ export interface ScanResult {
   };
   riskIndicators: Array<{ label: string; severity: string; explanation: string }>;
   modelVersion: string;
+  technicalAnalysis: TechnicalAnalysis | null;
   createdAt: string;
 }
 
@@ -53,6 +55,7 @@ function toScanResult(doc: ScanDocument): ScanResult {
     emailMetadata: meta ?? { subject: '', sender: '', recipient: '', date: '', hasAttachments: false, urlCount: 0 },
     riskIndicators: (doc.riskIndicators as Array<{ label: string; severity: string; explanation: string }>) ?? [],
     modelVersion: doc.modelVersion,
+    technicalAnalysis: (doc.technicalAnalysis as TechnicalAnalysis | null) ?? null,
     createdAt: (doc.createdAt as Date).toISOString()
   };
 }
@@ -74,8 +77,19 @@ async function runPipeline(userId: string, parsed: ParsedEmail): Promise<ScanRes
     );
   }
 
+  // Stage 4b — Technical analysis: auth headers, sender domain DNS, display-name
+  // spoofing and per-link threat intelligence (Milestone 5 enrichment)
+  const technical = await analyzeEmailTechnical(parsed);
+  const boostedScore = Math.min(100, Math.max(aiResult.risk_score + technical.riskBoost, technical.minRisk));
+  const enriched = {
+    ...aiResult,
+    risk_score: boostedScore,
+    prediction: boostedScore >= 50 ? ('phishing' as const) : aiResult.prediction,
+    indicators: [...technical.indicators, ...aiResult.indicators]
+  };
+
   // Stage 5 — Risk Scoring (EMAIL-BE-02: AI + technical indicators combined)
-  const { verdict, riskScore, confidence } = computeVerdict(aiResult);
+  const { verdict, riskScore, confidence } = computeVerdict(enriched);
 
   // Stage 6 — Persistence (EMAIL-BE-03)
   const doc = await scanRepository.create({
@@ -93,8 +107,12 @@ async function runPipeline(userId: string, parsed: ParsedEmail): Promise<ScanRes
     prediction: verdict,
     confidence,
     riskScore,
-    riskIndicators: aiResult.indicators,
-    modelVersion: aiResult.model_version
+    riskIndicators: enriched.indicators.map((i) => ({
+      ...i,
+      severity: (['high', 'medium', 'low'].includes(i.severity) ? i.severity : 'medium') as string
+    })),
+    modelVersion: aiResult.model_version,
+    technicalAnalysis: technical.analysis
   });
 
   return toScanResult(doc);
@@ -111,8 +129,8 @@ export const emailScanService = {
     return runPipeline(input.userId, parsed);
   },
 
-  async getHistory(userId: string, page: number, limit: number) {
-    const { scans, total } = await scanRepository.findByUser(userId, { page, limit });
+  async getHistory(userId: string, page: number, limit: number, filters: { q?: string; verdict?: string } = {}) {
+    const { scans, total } = await scanRepository.findByUser(userId, { page, limit, ...filters });
     return {
       scans: scans.map(toScanResult),
       total,

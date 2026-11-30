@@ -6,13 +6,17 @@ interface RiskBadgeProps {
 const STYLES: Record<string, string> = {
   phishing: 'bg-red-500/15 text-red-400 border-red-500/30',
   suspicious: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-  legitimate: 'bg-emerald-500/15 text-brand border-emerald-500/30'
+  legitimate: 'bg-emerald-500/15 text-brand border-emerald-500/30',
+  malicious: 'bg-red-500/15 text-red-400 border-red-500/30',
+  clean: 'bg-emerald-500/15 text-brand border-emerald-500/30'
 };
 
 const LABELS: Record<string, string> = {
   phishing: 'Phishing',
   suspicious: 'Suspicious',
-  legitimate: 'Safe'
+  legitimate: 'Safe',
+  malicious: 'Malicious',
+  clean: 'Clean'
 };
 
 export function RiskBadge({ verdict, size = 'sm' }: RiskBadgeProps) {

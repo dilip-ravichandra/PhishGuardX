@@ -27,12 +27,21 @@ export const scanRepository = {
 
   async findByUser(
     userId: string,
-    options: { page: number; limit: number }
+    options: { page: number; limit: number; q?: string; verdict?: string }
   ): Promise<{ scans: ScanDocument[]; total: number }> {
     const skip = (options.page - 1) * options.limit;
+    const filter: Record<string, unknown> = { userId };
+    if (options.verdict && ['phishing', 'suspicious', 'legitimate'].includes(options.verdict)) {
+      filter.prediction = options.verdict;
+    }
+    if (options.q && options.q.trim()) {
+      const safe = options.q.trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(safe, 'i');
+      filter.$or = [{ 'emailMetadata.subject': re }, { 'emailMetadata.sender': re }, { inputText: re }];
+    }
     const [scans, total] = await Promise.all([
-      ScanModel.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(options.limit).exec(),
-      ScanModel.countDocuments({ userId }).exec()
+      ScanModel.find(filter).sort({ createdAt: -1 }).skip(skip).limit(options.limit).exec(),
+      ScanModel.countDocuments(filter).exec()
     ]);
     return { scans, total };
   },

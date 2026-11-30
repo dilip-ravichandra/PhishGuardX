@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     log_level: str = "info"
     environment: str = "development"
     model_path: Path | None = None
+    sklearn_model_path: Path = Path("model_artifacts/phishguard_sklearn.joblib")
+    training_report_path: Path = Path("model_artifacts/training_report.json")
     device: str = "cpu"
     max_batch_size: int = 32
 

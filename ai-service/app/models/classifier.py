@@ -24,6 +24,16 @@ def load_classifier() -> None:
     """
     global _classifier
 
+    # Preferred: trained TF-IDF + LogisticRegression hybrid (training/train_sklearn.py)
+    if settings.sklearn_model_path.exists():
+        try:
+            from app.inference.sklearn_model import SklearnHybridClassifier
+            _classifier = SklearnHybridClassifier(settings.sklearn_model_path)
+            logger.info("Classifier: trained sklearn hybrid (%s)", settings.sklearn_model_path)
+            return
+        except Exception as exc:
+            logger.warning("Failed to load sklearn model (%s): %s", settings.sklearn_model_path, exc)
+
     if settings.model_path and settings.model_path.exists():
         try:
             from app.inference.distilbert_model import DistilBertClassifier

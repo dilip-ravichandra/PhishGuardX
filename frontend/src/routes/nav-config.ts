@@ -25,10 +25,10 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, implemented: true },
   { label: 'Analysis Center', path: '/dashboard/analysis-center', icon: ScanSearch, milestone: 3, implemented: true },
   { label: 'Scan History', path: '/dashboard/scan-history', icon: History, milestone: 3, implemented: true },
-  { label: 'Threat Intelligence', path: '/dashboard/threat-intelligence', icon: Globe2, milestone: 5, implemented: false },
-  { label: 'AI Assistant', path: '/dashboard/ai-assistant', icon: Bot, implemented: false },
-  { label: 'Phishing Simulator', path: '/dashboard/phishing-simulator', icon: FlaskConical, implemented: false },
-  { label: 'Reports', path: '/dashboard/reports', icon: FileBarChart, milestone: 6, implemented: false },
-  { label: 'Settings', path: '/dashboard/settings', icon: Settings, milestone: 9, implemented: false },
+  { label: 'Threat Intelligence', path: '/dashboard/threat-intelligence', icon: Globe2, milestone: 5, implemented: true },
+  { label: 'AI Assistant', path: '/dashboard/ai-assistant', icon: Bot, implemented: true },
+  { label: 'Phishing Simulator', path: '/dashboard/phishing-simulator', icon: FlaskConical, implemented: true },
+  { label: 'Reports', path: '/dashboard/reports', icon: FileBarChart, milestone: 6, implemented: true },
+  { label: 'Settings', path: '/dashboard/settings', icon: Settings, milestone: 9, implemented: true },
   { label: 'Profile', path: '/dashboard/profile', icon: UserCircle, implemented: true }
 ];

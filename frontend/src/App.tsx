@@ -11,7 +11,11 @@ import { DashboardHomePage } from './pages/dashboard/DashboardHomePage';
 import { AnalysisCenterPage } from './pages/dashboard/AnalysisCenterPage';
 import { ScanHistoryPage } from './pages/dashboard/ScanHistoryPage';
 import { ProfilePage } from './pages/dashboard/ProfilePage';
-import { ComingSoonPage } from './pages/dashboard/ComingSoonPage';
+import { ThreatIntelligencePage } from './pages/dashboard/ThreatIntelligencePage';
+import { AiAssistantPage } from './pages/dashboard/AiAssistantPage';
+import { PhishingSimulatorPage } from './pages/dashboard/PhishingSimulatorPage';
+import { ReportsPage } from './pages/dashboard/ReportsPage';
+import { SettingsPage } from './pages/dashboard/SettingsPage';
 
 const queryClient = new QueryClient();
 
@@ -39,11 +43,11 @@ function App() {
               <Route path="analysis-center" element={<AnalysisCenterPage />} />
               <Route path="scan-history" element={<ScanHistoryPage />} />
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="threat-intelligence" element={<ComingSoonPage />} />
-              <Route path="ai-assistant" element={<ComingSoonPage />} />
-              <Route path="phishing-simulator" element={<ComingSoonPage />} />
-              <Route path="reports" element={<ComingSoonPage />} />
-              <Route path="settings" element={<ComingSoonPage />} />
+              <Route path="threat-intelligence" element={<ThreatIntelligencePage />} />
+              <Route path="ai-assistant" element={<AiAssistantPage />} />
+              <Route path="phishing-simulator" element={<PhishingSimulatorPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="settings" element={<SettingsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

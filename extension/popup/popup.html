@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PhishGuardX</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="" width="22" height="22" />
+        <span>PHISHGUARD X</span>
+      </div>
+      <span id="status-dot" class="dot" title="Signed out"></span>
+    </header>
+
+    <!-- Loading -->
+    <section id="view-loading" class="view center">
+      <div class="spinner"></div>
+    </section>
+
+    <!-- Signed out -->
+    <section id="view-login" class="view hidden">
+      <h1>Sign in</h1>
+      <p class="sub">Use your PhishGuardX account to scan emails and sync results.</p>
+      <form id="login-form">
+        <label>Email<input id="login-email" type="email" autocomplete="email" required /></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit" id="login-btn" class="primary">Sign in</button>
+        <p id="login-error" class="error hidden"></p>
+      </form>
+      <p class="sub small">No account? <a href="#" id="open-register">Create one</a></p>
+      <details>
+        <summary>Server settings</summary>
+        <label>API URL<input id="cfg-api" type="url" /></label>
+        <label>Web app URL<input id="cfg-app" type="url" /></label>
+        <button type="button" id="cfg-save" class="ghost">Save</button>
+      </details>
+    </section>
+
+    <!-- Signed in -->
+    <section id="view-main" class="view hidden">
+      <div class="hello">
+        <div>
+          <p class="sub small">Signed in as</p>
+          <p id="user-name" class="name"></p>
+        </div>
+        <button id="logout-btn" class="ghost small">Sign out</button>
+      </div>
+
+      <div class="stats">
+        <div><b id="st-total">–</b><span>Scans</span></div>
+        <div class="red"><b id="st-phishing">–</b><span>Phishing</span></div>
+        <div class="amber"><b id="st-suspicious">–</b><span>Suspicious</span></div>
+        <div class="green"><b id="st-legit">–</b><span>Safe</span></div>
+      </div>
+
+      <form id="check-form" class="check">
+        <input id="check-input" placeholder="Check a link or domain..." autocomplete="off" />
+        <button type="submit" class="primary small" id="check-btn">Check</button>
+      </form>
+      <div id="check-result" class="result hidden"></div>
+
+      <div class="row">
+        <div>
+          <p class="label">Auto-scan opened emails</p>
+          <p class="sub small">Gmail &amp; Outlook on the web</p>
+        </div>
+        <label class="switch"><input type="checkbox" id="autoscan" /><span></span></label>
+      </div>
+
+      <p class="label">Recent scans</p>
+      <ul id="recent" class="recent"></ul>
+
+      <button id="open-dashboard" class="primary wide">Open dashboard</button>
+      <p class="sub small tip">Tip: right-click any link → <i>Check this link with PhishGuardX</i>.</p>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
