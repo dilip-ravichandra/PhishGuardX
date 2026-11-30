@@ -1,0 +1,21 @@
+# Only upload what the Vercel build needs (web app + API). Never upload secrets,
+# local builds, Python environments or training data.
+/*
+!/api
+!/backend
+!/frontend
+!/shared
+!/package.json
+!/package-lock.json
+!/vercel.json
+!/tsconfig.json
+
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+frontend/dist
+backend/dist
+backend/coverage
+backend/tests
